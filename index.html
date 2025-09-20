@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music player</title>
+
+  <!-- Font awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css"
+        integrity="sha512-HK5fgLBL+xu6dm/Ii3z4xhlSUyZgTT9tuc/hSrtw6uzJOvgRr2a9jyxxT1ely+B+xFAmJKVSTbpM/CuL7qxO8w=="
+        crossorigin="anonymous" />
+
+  <!-- Google font -->
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+  <div class="player">
+    <!-- Dashboard -->
+    <div class="dashboard">
+      <!-- Header -->
+      <header>
+        <h4>Now playing:</h4>
+        <h2>String 57th & 9th</h2>
+      </header>
+
+      <!-- CD -->
+      <div class="cd">
+        <div class="cd-thumb"
+             style="background-image: url('https://i.ytimg.com/vi/jTLhQf5KJSc/maxresdefault.jpg')">
+        </div>
+      </div>
+
+      <!-- Control -->
+      <div class="control">
+        <div class="btn btn-repeat"><i class="fas fa-redo"></i></div>
+        <div class="btn btn-prev"><i class="fas fa-step-backward"></i></div>
+        <div class="btn btn-toggle-play">
+          <i class="fas fa-pause icon-pause"></i>
+          <i class="fas fa-play icon-play"></i>
+        </div>
+        <div class="btn btn-next"><i class="fas fa-step-forward"></i></div>
+        <div class="btn btn-random"><i class="fas fa-random"></i></div>
+      </div>
+
+      <input id="progress" class="progress" type="range" value="0" step="1" min="0" max="100">
+
+      <audio id="audio" src=""></audio>
+    </div>
+
+    <!-- Playlist -->
+    <div class="playlist"></div>
+  </div>
+
+  <script>
+    const $ = document.querySelector.bind(document);
+    const $$ = document.querySelectorAll.bind(document);
+    const heading = $('header h2');
+    const cdThumb = $('.cd-thumb');
+    const audio = $('#audio');
+    const cd = $('.cd');
+    const playBtn = $('.btn-toggle-play');
+    const player = $('.player');
+
+    const app = {
+      currentIndex: 0,
+      isPlaying: false,
+      songs: [
+        {
+          name: "Ở Lại",
+          singer: "Dick ft bí nhe",
+          path: "./assets/music/SSvid.net--Ở-Lại-Dick-ft-Bí-Nhe-Unofficial-MV.mp3",
+          image: "https://tse3.mm.bing.net/th/id/OIP.qCx3Btw1TNw_LQpp6Dr7hQHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"
+        },
+        {
+          name: "ĐƠN PHƯƠNG YÊU MỘT NGƯỜI",
+          singer: "LONGG ft NGẮN",
+          path: "./assets/music/SSvid.net--ĐƠN-PHƯƠNG-YÊU-MỘT-NGƯỜI-LONGG-ft-NGẮN.mp3",
+          image: "https://avatar-ex-swe.nixcdn.com/song/share/2022/06/15/0/b/9/f/1655289051819.jpg"
+        },
+        {
+          name: "TRƯỚC KHI TUỔI TRẺ NÀY ĐÓNG LỐI",
+          singer: "Ngắn-Dick-Xám",
+          path: "./assets/music/SSvid.net--TRƯỚC-KHI-TUỔI-TRẺ-NÀY-ĐÓNG-LỐI-Ngắn-x.mp3",
+          image: "https://th.bing.com/th/id/OIP.pwmoN42o5TmlI7sHEXNSJgHaHa?pid=ImgDetMain&o=7&rm=3"
+        },
+        {
+          name: "Anh đã lớn hơn thế nhiều",
+          singer: "Huỳnh Công Hiếu",
+          path: "./assets/music/SSvid.net--ANH-ĐÃ-LỚN-HƠN-THẾ-NHIỀU-Dick-ft-Michelle.mp3",
+          image: "https://tse3.mm.bing.net/th/id/OIP.tWgEJ00YQ_93XqQq3Rl_6QHaHK?rs=1&pid=ImgDetMain&o=7&rm=3"
+        },
+        {
+          name: "Đừng đổ lỗi cho bọn trẻ",
+          singer: "Bray",
+          path: "./assets/music/SSvid.net--NỐT-HÔM-NAY-Ngọc-Dolil-x-Huỳnh-Công-Hiếu.mp3",
+          image: "https://i.ytimg.com/vi/GnecCts0msU/maxresdefault.jpg"
+        },
+        {
+          name: "Vùng an toàn",
+          singer: "Bray",
+          path: "./assets/music/SSvid.net--CHO-BẢO-02-Vùng-An-Toàn-B-Ray-ft.mp3",
+          image: "https://i.ytimg.com/vi/_XX248bq6Pw/maxresdefault.jpg"
+        },
+        {
+          name: "NỐT HÔM NAY",
+          singer: "Ngọc Dolil x Huỳnh Công Hiếu",
+          path: "./assets/music/SSvid.net--NỐT-HÔM-NAY-Ngọc-Dolil-x-Huỳnh-Công-Hiếu.mp3",
+          image: "https://th.bing.com/th/id/OIP.VZPKTflxPLF6icSTzZ7JygHaHa?pid=ImgDetMain&o=7&rm=3"
+        }
+      ],
+      render: function () {
+        const htmls = this.songs.map(song => {
+          return `
+            <div class="song">
+              <div class="thumb" style="background-image: url('${song.image}')"></div>
+              <div class="body">
+                <h3 class="title">${song.name}</h3>
+                <p class="author">${song.singer}</p>
+              </div>
+              <div class="option"><i class="fas fa-ellipsis-h"></i></div>
+            </div>
+          `
+        });
+        $('.playlist').innerHTML = htmls.join('');
+      },
+      defineProperties: function () {
+        Object.defineProperty(this, 'currentSong', {
+          get: function () {
+            return this.songs[this.currentIndex];
+          }
+        });
+      },
+      handeEvents: function () {
+        const cdWidth = cd.offsetWidth;
+
+        document.onscroll = function () {
+          const scrollTop = window.scrollY || document.documentElement.scrollTop;
+          const newCdWidth = cdWidth - scrollTop;
+          cd.style.width = newCdWidth > 0 ? newCdWidth + 'px' : 0;
+          cd.style.opacity = newCdWidth / cdWidth;
+        };
+
+        playBtn.onclick = function () {
+          if (app.isPlaying) {
+            audio.pause();
+          } else {
+            audio.play();
+          }
+        };
+
+        audio.onplay = function () {
+          app.isPlaying = true;
+          player.classList.add('playing');
+        };
+
+        audio.onpause = function () {
+          app.isPlaying = false;
+          player.classList.remove('playing');
+        };
+        // khi tien do thay doi
+        audio.ontime
+      },
+      loadCurrentSong: function () {
+        heading.textContent = this.currentSong.name;
+        cdThumb.style.backgroundImage = `url('${this.currentSong.image}')`;
+        audio.src = this.currentSong.path;
+        console.log("Đang load bài:", this.currentSong);
+      },
+      start: function () {
+        this.handeEvents();
+        this.defineProperties();
+        this.loadCurrentSong();
+        this.render();
+      }
+    };
+
+    app.start();
+  </script>
+</body>
+</html>
